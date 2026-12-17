@@ -1,0 +1,9 @@
+<?php require '../config/app.php';require '../includes/layout.php';auth();top('Dashboard');
+if(!in_array($me['role_id'],[4,5])){$n=fn($s)=>q($s)->fetchColumn();
+$cards=['Students'=>$n('SELECT COUNT(*) FROM students'),'Active students'=>$n("SELECT COUNT(*) FROM students WHERE status='Active'"),'Staff'=>$n('SELECT COUNT(*) FROM staff'),'Classrooms'=>$n('SELECT COUNT(*) FROM classrooms'),'Subjects'=>$n('SELECT COUNT(*) FROM subjects'),'Parents'=>$n('SELECT COUNT(*) FROM parents'),'Active year'=>$n('SELECT name FROM academic_years WHERE is_active=1')?:'Not set'];
+if(in_array($me['role_id'],[1,2,6])){$paid=$n('SELECT COALESCE(SUM(amount),0) FROM payments');$cards['Collected (ETB)']=number_format($paid,2);$cards['Pending (ETB)']=number_format($n('SELECT COALESCE(SUM(amount-discount),0) FROM student_fees')-$paid,2);}
+echo '<div class="row g-3">';foreach($cards as $l=>$v)echo "<div class='col-6 col-md-4 col-xl-3'><div class='card p-3'><span>$l</span><strong class='fs-3'>".h($v).'</strong></div></div>';echo '</div>';
+$at=q('SELECT status,COUNT(*) FROM attendance WHERE day>=CURDATE()-INTERVAL 30 DAY GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);?>
+<div class="card p-3 mt-3" style="max-width:600px"><h2 class="h6">Attendance, last 30 days</h2><canvas id="c"></canvas></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script>new Chart(document.getElementById('c'),{type:'bar',data:{labels:<?=json_encode(array_keys($at))?>,datasets:[{label:'Records',data:<?=json_encode(array_values($at))?>,backgroundColor:'#2b4c9b'}]}})</script><?php }
+echo '<h2 class="h6 mt-3">Announcements</h2>';foreach(q('SELECT * FROM notifications ORDER BY posted_on DESC,id DESC LIMIT 5') as $a)echo '<div class="card p-3 mb-2"><b>'.h($a['title']).'</b>'.h($a['message']).'<small>'.h($a['posted_on']).'</small></div>';bottom();

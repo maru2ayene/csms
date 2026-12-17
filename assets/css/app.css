@@ -1,0 +1,6 @@
+body{background:#eef1f6;color:#17213a}
+#side{position:fixed;top:0;bottom:0;left:0;width:240px;background:#0f1f45;color:#fff;overflow:auto;padding:1rem;z-index:5}
+#side a{display:block;color:#dbe3f7;text-decoration:none;padding:.4rem .6rem;border-radius:6px}#side a:hover{background:#22386e}
+#side small{display:block;color:#8fa2cf;margin-top:1rem}
+main{margin-left:240px;padding:1.5rem}.card{border:0;box-shadow:0 2px 10px #0f1f4514}
+@media(max-width:991px){main{margin:0}}
